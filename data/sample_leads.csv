@@ -1,0 +1,65 @@
+first_name,last_name,email,phone,job_title,company,website,industry,company_size,city,country,source,tags,notes
+Taha,Chaudhry,taha.chaudhry@cedarindusfreight.example,+92 346 9236009,CEO,CedarIndus Freight,https://www.cedarindusfreight.example,Logistics,350,Faisalabad,Pakistan,referral,expo-2026,
+Luis,Henson,luis.henson@cedarbluehotels.example,+44 7987 973091,Accountant,Cedar Blue Hotels,https://www.cedarbluehotels.example,Hospitality,60,Dubai,UAE,cold_list,partner-referral,
+Justin,Cole,justin.cole@cedarswiftfreight.example,,HR Manager,Cedar Swift Freight,https://www.cedarswiftfreight.example,Logistics,120,Dubai,UAE,referral,,Requested a demo next month.
+Craig,Hussain,craig.hussain@zenithcrescentstores.example,+44 7940 557616,Business Analyst,ZenithCrescent Stores,,Retail,350,London,United Kingdom,linkedin,expo-2026,Downloaded our automation checklist.
+Connor,Lowe,connor.lowe@indussilvercapital.example,+1 (684) 697-8809,Sales Executive,Indus Silver Capital,,Finance,120,Toronto,Canada,inbound,,
+Katie,Estes,katie.estes@blueorbitcapital.example,+44 7967 273177,Managing Director,Blue Orbit Capital,https://www.blueorbitcapital.example,Finance,15,Manchester,United Kingdom,cold_list,expo-2026,
+Yvonne,Davies,yvonne.davies@indusharborhotels.example,+44 7887 663440,Operations Manager,Indus Harbor Hotels,https://www.indusharborhotels.example,Hospitality,200,Dubai,UAE,event,expo-2026,Asked for pricing at the stall.
+Taha,Raza,taha.raza@indusbrightacademy.example,+92 347 7038721,VP Marketing,IndusBright Academy,https://www.indusbrightacademy.example,Education,25,Islamabad,Pakistan,event,,Downloaded our automation checklist.
+Edward,Roberts,edward.roberts@swiftsilvercapital.example,+44 7534 778768,Founder,Swift Silver Capital,https://www.swiftsilvercapital.example,Finance,120,Riyadh,Saudi Arabia,linkedin,webinar-dec,Looking for help with order tracking emails.
+Mahnoor,Farooq,mahnoor.farooq@silverharborcare.example,+92 335 2621728,Director of Sales,Silver Harbor Care,,Healthcare,25,Lahore,Pakistan,referral,smb,Looking for help with order tracking emails.
+Usman,Chaudhry,usman.chaudhry@greenfalconlabs.example,+92 308 5505293,Head of Operations,GreenFalcon Labs,,Software,600,Faisalabad,Pakistan,linkedin,partner-referral,Looking for help with order tracking emails.
+Marie,Murphy,marie.murphy@summitharborcare.example,+1 (784) 726-7147,Founder,SummitHarbor Care,https://www.summitharborcare.example,Healthcare,1200,Toronto,Canada,inbound,,Budget planning starts in Q1.
+Lewis,Adkins,lewis.adkins@silvercrescentacademy.example,+1 (270) 107-9819,Founder,SilverCrescent Academy,https://www.silvercrescentacademy.example,Education,,Austin,USA,website,newsletter,Requested a demo next month.
+John,Walton,john.walton@brightindusmart.example,+44 7520 599728,Head of Operations,Bright Indus Mart,https://www.brightindusmart.example,E-commerce,600,Riyadh,Saudi Arabia,event,partner-referral,Budget planning starts in Q1.
+Thomas,Mullen,thomas.mullen@primefalconcare.example,+44 7162 294866,Marketing Manager,PrimeFalcon Care,https://www.primefalconcare.example,Healthcare,350,London,United Kingdom,linkedin,expo-2026,
+Abigail,Bennett,abigail.bennett@novabrightestates.example,+44 7610 550087,Customer Support Lead,NovaBright Estates,https://www.novabrightestates.example,Real Estate,,Manchester,United Kingdom,cold_list,partner-referral,Asked for pricing at the stall.
+Jill,Power,jill.power@primegreencapital.example,+44 7779 922983,Director of Sales,PrimeGreen Capital,https://www.primegreencapital.example,Finance,40,London,United Kingdom,inbound,webinar-dec,
+Sara,Hale,sara.hale@zenithsummitacademy.example,+44 7186 032080,Operations Manager,Zenith Summit Academy,https://www.zenithsummitacademy.example,Education,120,Dubai,UAE,linkedin,,Interested in automating invoice processing.
+Maryam,Mirza,maryam.mirza@crescentbluefreight.example,+92 326 4061027,Co-Founder,CrescentBlue Freight,https://www.crescentbluefreight.example,Logistics,4,Lahore,Pakistan,linkedin,enterprise,
+Jemma,Webb,jemma.webb@indusharborlabs.example,+1 (283) 822-2646,HR Manager,IndusHarbor Labs,https://www.indusharborlabs.example,Software,40,Toronto,Canada,website,smb,Downloaded our automation checklist.
+Jason,Rogers,jason.rogers@bluecedarcare.example,+44 7247 764725,HR Manager,BlueCedar Care,https://www.bluecedarcare.example,Healthcare,1200,Riyadh,Saudi Arabia,website,partner-referral,
+Louise,Rose,louise.rose@cedargreenacademy.example,,Business Analyst,Cedar Green Academy,https://www.cedargreenacademy.example,Education,8,Dubai,UAE,event,smb,
+Usman,Mirza,usman.mirza@summitbrightfreight.example,+92 349 6877173,Marketing Manager,Summit Bright Freight,https://www.summitbrightfreight.example,Logistics,60,Lahore,Pakistan,referral,expo-2026,Requested a demo next month.
+Susan,Baker,susan.baker@crescentfalconlabs.example,+44 7898 319489,HR Manager,Crescent Falcon Labs,https://www.crescentfalconlabs.example,Software,600,London,United Kingdom,website,expo-2026,Interested in automating invoice processing.
+Ali,Abbasi,ali.abbasi@swiftorbitstores.example,+92 324 3052109,Head of Operations,Swift Orbit Stores,https://www.swiftorbitstores.example,Retail,,Karachi,Pakistan,website,enterprise,"Met briefly, no clear need yet."
+Hamza,Malik,hamza.malik@bluegreenmart.example,+92 345 6070765,Co-Founder,BlueGreen Mart,https://www.bluegreenmart.example,E-commerce,4,Lahore,Pakistan,inbound,,Downloaded our automation checklist.
+Ashley,Davies,ashley.davies@primegreenestates.example,+1 (141) 621-0521,Accountant,PrimeGreen Estates,https://www.primegreenestates.example,Real Estate,600,Austin,USA,referral,smb,Interested in automating invoice processing.
+Martyn,Carter,martyn.carter@harborcrescentcapital.example,+44 7244 106460,Marketing Manager,Harbor Crescent Capital,,Finance,15,Riyadh,Saudi Arabia,referral,newsletter,"Met briefly, no clear need yet."
+Ayesha,Mirza,ayesha.mirza@cedarharboracademy.example,+92 317 1978059,Business Analyst,Cedar Harbor Academy,,Education,25,Karachi,Pakistan,event,newsletter,Requested a demo next month.
+Colin,Collins,colin.collins@indusnovaestates.example,+44 7895 579906,VP Marketing,IndusNova Estates,https://www.indusnovaestates.example,Real Estate,60,Riyadh,Saudi Arabia,cold_list,partner-referral,Interested in automating invoice processing.
+Hassan,Farooq,hassan.farooq@novacedarestates.example,+92 305 9778303,CEO,Nova Cedar Estates,https://www.novacedarestates.example,Real Estate,,Islamabad,Pakistan,website,partner-referral,Interested in automating invoice processing.
+Tina,Wheeler,tina.wheeler@bluezenithcare.example,+1 (158) 464-5060,Customer Support Lead,BlueZenith Care,https://www.bluezenithcare.example,Healthcare,25,Austin,USA,event,expo-2026,"Met briefly, no clear need yet."
+Zainab,Abbasi,zainab.abbasi@novainduscapital.example,,Marketing Manager,NovaIndus Capital,https://www.novainduscapital.example,Finance,40,Lahore,Pakistan,website,webinar-dec,"Met briefly, no clear need yet."
+Ayesha,Iqbal,ayesha.iqbal@orbitgreenacademy.example,+92 347 8090939,Accountant,Orbit Green Academy,https://www.orbitgreenacademy.example,Education,60,Faisalabad,Pakistan,linkedin,enterprise,"Met briefly, no clear need yet."
+Ayesha,Farooq,ayesha.farooq@novaharbormart.example,,COO,NovaHarbor Mart,https://www.novaharbormart.example,E-commerce,60,Islamabad,Pakistan,linkedin,enterprise,
+Iqra,Siddiqui,iqra.siddiqui@cedarsummitfreight.example,+92 344 2972144,VP Marketing,CedarSummit Freight,,Logistics,60,Lahore,Pakistan,website,newsletter,Looking for help with order tracking emails.
+Hassan,Javed,hassan.javed@orbitswiftlabs.example,+92 324 4792454,Operations Manager,OrbitSwift Labs,https://www.orbitswiftlabs.example,Software,15,Lahore,Pakistan,cold_list,newsletter,Looking for help with order tracking emails.
+Annette,Harris,annette.harris@cedargreenworks.example,+44 7465 908538,Accountant,CedarGreen Works,https://www.cedargreenworks.example,Manufacturing,25,Manchester,United Kingdom,event,,Budget planning starts in Q1.
+Jennifer,Martin,jennifer.martin@crescentgreenworks.example,+1 (102) 859-4069,Director of Sales,Crescent Green Works,https://www.crescentgreenworks.example,Manufacturing,600,Toronto,Canada,website,webinar-dec,Looking for help with order tracking emails.
+Sana,Malik,sana.malik@primeindusacademy.example,+92 341 5494784,HR Manager,Prime Indus Academy,https://www.primeindusacademy.example,Education,,Faisalabad,Pakistan,cold_list,webinar-dec,
+Michael,Patel,michael.patel@cedarswiftworks.example,+1 (322) 808-8642,Head of Operations,Cedar Swift Works,https://www.cedarswiftworks.example,Manufacturing,,Austin,USA,event,newsletter,
+Sana,Chaudhry,sana.chaudhry@indusharbormart.example,+92 346 8984994,CEO,Indus Harbor Mart,https://www.indusharbormart.example,E-commerce,120,Islamabad,Pakistan,cold_list,,Interested in automating invoice processing.
+Andrew,Henderson,andrew.henderson@brightpearlstores.example,+44 7452 912808,HR Manager,BrightPearl Stores,https://www.brightpearlstores.example,Retail,200,Manchester,United Kingdom,inbound,partner-referral,
+Maurice,George,maurice.george@primenovafreight.example,+44 7370 382653,Co-Founder,PrimeNova Freight,https://www.primenovafreight.example,Logistics,,Manchester,United Kingdom,event,newsletter,"Met briefly, no clear need yet."
+Glenn,Brooks,glenn.brooks@primeswiftlabs.example,,Operations Manager,PrimeSwift Labs,https://www.primeswiftlabs.example,Software,85,Dubai,UAE,event,newsletter,
+Christopher,Bradley,christopher.bradley@cedarnovastores.example,+1 (021) 458-4210,Accountant,Cedar Nova Stores,https://www.cedarnovastores.example,Retail,120,Toronto,Canada,cold_list,expo-2026,
+Melissa,Allen,melissa.allen@harborpearlmart.example,+44 7688 281126,COO,Harbor Pearl Mart,https://www.harborpearlmart.example,E-commerce,120,Dubai,UAE,website,enterprise,Budget planning starts in Q1.
+Lorraine,Kemp,lorraine.kemp@silverharbormart.example,+1 (244) 845-2630,Business Analyst,SilverHarbor Mart,https://www.silverharbormart.example,E-commerce,600,Austin,USA,referral,,"Met briefly, no clear need yet."
+Mary,Cartwright,mary.cartwright@cedarsummitcapital.example,+44 7802 582201,Operations Manager,Cedar Summit Capital,https://www.cedarsummitcapital.example,Finance,60,Riyadh,Saudi Arabia,website,,"Met briefly, no clear need yet."
+Meagan,Richardson,meagan.richardson@pearlcedarcapital.example,,Managing Director,PearlCedar Capital,https://www.pearlcedarcapital.example,Finance,25,Toronto,Canada,linkedin,enterprise,"Met briefly, no clear need yet."
+Fahad,Mirza,fahad.mirza@induspearlestates.example,+92 325 7576703,Operations Manager,Indus Pearl Estates,,Real Estate,200,Islamabad,Pakistan,cold_list,enterprise,
+Patrick,Miah,patrick.miah@swiftpearlcare.example,+44 7771 883579,Co-Founder,SwiftPearl Care,,Healthcare,40,Dubai,UAE,cold_list,webinar-dec,
+Zainab,Butt,zainab.butt@novagreenhotels.example,+92 347 1486701,Head of Operations,NovaGreen Hotels,https://www.novagreenhotels.example,Hospitality,,Islamabad,Pakistan,cold_list,newsletter,Downloaded our automation checklist.
+Jake,Maxwell,jake.maxwell@cedargreencare.example,,Head of Operations,CedarGreen Care,https://www.cedargreencare.example,Healthcare,4,Manchester,United Kingdom,website,webinar-dec,
+Brandon,Ahmed,brandon.ahmed@crescentsilvercare.example,+44 7373 556963,Business Analyst,CrescentSilver Care,https://www.crescentsilvercare.example,Healthcare,600,London,United Kingdom,cold_list,expo-2026,Asked for pricing at the stall.
+Scott,Reynolds,scott.reynolds@novaindusstores.example,+44 7154 742843,Customer Support Lead,Nova Indus Stores,https://www.novaindusstores.example,Retail,120,London,United Kingdom,cold_list,expo-2026,"Met briefly, no clear need yet."
+Usman,Javed,usman.javed@harborswiftlabs.example,+92 305 3651916,HR Manager,HarborSwift Labs,https://www.harborswiftlabs.example,Software,8,Faisalabad,Pakistan,event,smb,"Met briefly, no clear need yet."
+Gareth,Adams,gareth.adams@indusprimecare.example,+44 7660 856517,VP Marketing,Indus Prime Care,https://www.indusprimecare.example,Healthcare,4,London,United Kingdom,event,enterprise,
+Roger,Howard,roger.howard@summitnovacare.example,+44 7204 842599,CEO,Summit Nova Care,https://www.summitnovacare.example,Healthcare,350,London,United Kingdom,website,,Interested in automating invoice processing.
+Alice,Cook,alice.cook@zenithsummitfreight.example,+1 (314) 503-7849,Founder,Zenith Summit Freight,https://www.zenithsummitfreight.example,Logistics,200,Austin,USA,referral,partner-referral,
+Craig,Hussain,CRAIG.HUSSAIN@ZENITHCRESCENTSTORES.EXAMPLE,+44 7940 557616,Business Analyst,ZenithCrescent Stores,,Retail,350,London,United Kingdom,linkedin,expo-2026,"Same person, email typed in capitals."
+Taha,Raza,,+923477038721,VP Marketing,IndusBright Academy,https://www.indusbrightacademy.example,Education,25,Islamabad,Pakistan,event,,Downloaded our automation checklist.
+No,Contact,,,,Ghost Traders,,,,,,,,
+Bad,Email,bad-email-at-nowhere,,,Typo Inc,,,,,,,,

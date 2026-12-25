@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ lead.display_name }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <div>
+    <h1>{{ lead.display_name }} {{ ui.status(lead.status) }}</h1>
+    <p class="sub">{{ lead.job_title }}{% if lead.company %} at {{ lead.company }}{% endif %} · added {{ lead.created_at|dt }}</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="/leads/{{ lead.id }}/edit">Edit</a>
+    <form class="inline" method="post" action="/leads/{{ lead.id }}/delete" data-confirm="Delete this lead and its history?"><button class="danger">Delete</button></form>
+  </div>
+</div>
+
+{% if lead.do_not_contact %}
+<div class="flash error">Do not contact: this lead unsubscribed. Messages and follow-ups are blocked.
+  <form class="inline" method="post" action="/leads/{{ lead.id }}/resubscribe" data-confirm="Only do this if the person asked to be contacted again. Continue?"><button class="small">Remove from do-not-contact</button></form></div>
+{% endif %}
+{% if matches %}
+<div class="warnbox"><strong>Possible duplicate of:</strong>
+  <ul>{% for m in matches %}<li><a href="/leads/{{ m.lead_id }}">{{ m.name }}</a> ({{ m.confidence }}): {{ m.reason }}
+    <form class="inline" method="post" action="/leads/merge" data-confirm="Merge {{ m.name }} into this lead? The other record will be deleted after its history is moved here.">
+      <input type="hidden" name="keep_id" value="{{ lead.id }}"><input type="hidden" name="drop_id" value="{{ m.lead_id }}"><button class="small">Merge into this lead</button></form></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="grid side">
+<div>
+  <div class="card" id="analysis">
+    <div class="spread"><h2>Analysis: {{ lead.score }}/100 {{ ui.priority(lead.priority) }}</h2>
+      <form method="post" action="/leads/{{ lead.id }}/analyze"><button>{{ 'Refresh' if lead.summary else 'Generate' }} summary</button></form></div>
+    {% if lead.summary %}<p>{{ lead.summary }}</p><p class="small muted">Summary by {{ lead.summary_source }}. Uses only the stored fields below.</p>{% endif %}
+    <h3>Why this score</h3>
+    <ul class="reasons">
+      {% for r in lead.reasons %}
+      <li><span class="pts {{ 'pos' if r.points > 0 else 'neg' if r.points < 0 else 'zero' }}">{{ '%+d' % r.points }}</span> {{ r.text }}</li>
+      {% endfor %}
+    </ul>
+    <p class="small muted">High ≥ 70, Medium 40-69, Low &lt; 40. Rules are listed in the technical docs.</p>
+  </div>
+
+  <div class="card" id="outreach">
+    <h2>Outreach</h2>
+    {% if not lead.do_not_contact %}
+    <form method="post" action="/leads/{{ lead.id }}/messages" class="row">
+      <select name="kind" style="width:auto"><option value="initial">First message</option><option value="follow_up">Follow-up</option></select>
+      <select name="channel" style="width:auto">{% for c in CHANNELS %}<option>{{ c }}</option>{% endfor %}</select>
+      <select name="tone" style="width:auto">{% for t in TONES %}<option>{{ t }}</option>{% endfor %}</select>
+      <button class="primary">Generate draft</button>
+    </form>
+    <p class="small muted">Drafts are never sent automatically. You review, edit and approve each one.</p>
+    {% endif %}
+    {% if lead.messages %}
+    <table>
+      <tr><th>Message</th><th>Status</th><th>Updated</th></tr>
+      {% for m in lead.messages %}
+      <tr><td><a href="/messages/{{ m.id }}">{{ m.subject or (m.body[:60] ~ '…') }}</a><div class="small muted">{{ m.kind.replace('_',' ') }} · {{ m.channel }} · {{ m.generated_by }}</div></td>
+          <td>{{ ui.mstatus(m.status) }}</td><td class="small">{{ m.updated_at|dt }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">No messages yet.</p>{% endif %}
+  </div>
+
+  <div class="card" id="history">
+    <h2>Communication history</h2>
+    <form method="post" action="/leads/{{ lead.id }}/log" class="row" style="margin-bottom:10px">
+      <select name="type" style="width:auto">{% for k, v in interactions.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <input name="description" placeholder="What happened? e.g. 'Asked for pricing, call on Monday'" style="flex:1;min-width:200px">
+      <button>Log</button>
+    </form>
+    <ul class="timeline">
+      {% for a in lead.activities %}
+      <li><span class="when">{{ a.created_at|dt }} · {{ a.type.replace('_',' ') }}</span><br>{{ a.description }}</li>
+      {% else %}<li class="muted">No history yet.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Email</dt><dd>{{ lead.email or '-' }}</dd>
+      <dt>Phone</dt><dd>{{ lead.phone or '-' }}</dd>
+      <dt>Company</dt><dd>{{ lead.company or '-' }}</dd>
+      <dt>Website</dt><dd>{% if lead.website %}<a href="{{ lead.website }}" rel="noopener noreferrer nofollow" target="_blank">{{ lead.website }}</a>{% else %}-{% endif %}</dd>
+      <dt>Industry</dt><dd>{{ lead.industry or '-' }}</dd>
+      <dt>Employees</dt><dd>{{ lead.company_size or '-' }}</dd>
+      <dt>Location</dt><dd>{{ [lead.city, lead.country]|select|join(', ') or '-' }}</dd>
+      <dt>Source</dt><dd>{{ lead.source }}</dd>
+      <dt>Tags</dt><dd>{% for t in lead.tag_list %}<span class="tag">{{ t }}</span>{% else %}-{% endfor %}</dd>
+    </dl>
+    {% if lead.notes %}<h3>Notes</h3><p class="small" style="white-space:pre-wrap">{{ lead.notes }}</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Status</h2>
+    <form method="post" action="/leads/{{ lead.id }}/status">
+      <div class="field"><select name="status">{% for s in LEAD_STATUSES %}<option {{ 'selected' if lead.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="field"><input name="note" placeholder="Reason (optional)"></div>
+      <button>Update status</button>
+    </form>
+    {% if not lead.do_not_contact %}
+    <form method="post" action="/leads/{{ lead.id }}/unsubscribe" style="margin-top:12px" data-confirm="Mark as do-not-contact? Follow-ups will be cancelled and unsent drafts rejected.">
+      <input type="hidden" name="reason" value="Unsubscribe request">
+      <button class="danger">Unsubscribe / do not contact</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card" id="followups">
+    <h2>Follow-ups</h2>
+    {% for f in lead.followups %}
+    <div style="padding:6px 0;border-bottom:1px dashed var(--border)">
+      {{ ui.fstate(f.state) }} <strong>{{ f.due_date|dt }}</strong>
+      <div class="small">{{ f.note }}</div>
+      {% if not f.done %}
+      <div class="row" style="margin-top:4px">
+        <form class="inline" method="post" action="/followups/{{ f.id }}/done"><input type="hidden" name="next_url" value="/leads/{{ lead.id }}#followups"><button class="small good">Done</button></form>
+        <form class="inline" method="post" action="/followups/{{ f.id }}/snooze"><input type="hidden" name="next_url" value="/leads/{{ lead.id }}#followups"><input type="hidden" name="days" value="2"><button class="small">Snooze 2 days</button></form>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}<p class="muted small">No follow-ups. One is scheduled automatically when a message is sent.</p>{% endfor %}
+    {% if not lead.do_not_contact %}
+    <form method="post" action="/leads/{{ lead.id }}/followups" style="margin-top:10px">
+      <div class="field"><label>Schedule follow-up</label><input type="date" name="due_date" min="{{ today.isoformat() }}" required></div>
+      <div class="field"><input name="note" placeholder="Note (optional)"></div>
+      <button>Add follow-up</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+</div>
+{% endblock %}

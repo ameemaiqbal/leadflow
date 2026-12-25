@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="spread">
+  <div><h1>Dashboard</h1><p class="sub">Pipeline, outreach and follow-ups at a glance.</p></div>
+  <div class="row">
+    <a class="btn" href="/leads/new">+ Add lead</a>
+    <a class="btn" href="/import">Import CSV</a>
+    <form class="inline" method="post" action="/messages/bulk-generate">
+      <input type="hidden" name="limit" value="5">
+      <button class="primary" title="Creates drafts only. Nothing is sent without approval.">Draft emails for top 5 new leads</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="tile"><div class="label">Total leads</div><div class="value">{{ s.total }}</div><div class="hint">avg score {{ s.avg_score }}/100</div></div>
+  <div class="tile"><div class="label">High priority</div><div class="value">{{ s.by_priority.High }}</div><div class="hint">{{ s.by_priority.Medium }} medium · {{ s.by_priority.Low }} low</div></div>
+  <a class="tile" href="/messages?status=draft"><div class="label">Waiting for approval</div><div class="value">{{ s.pending_approval }}</div><div class="hint">{{ s.approved_unsent }} approved, not sent yet</div></a>
+  <a class="tile {{ 'alert' if s.overdue }}" href="/followups"><div class="label">Follow-ups overdue</div><div class="value">{{ s.overdue|length }}</div><div class="hint">{{ s.due_today|length }} due today · {{ s.upcoming }} upcoming</div></a>
+</div>
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="tile"><div class="label">Messages sent (7 days)</div><div class="value">{{ s.sent_week }}</div></div>
+  <div class="tile"><div class="label">Reply rate</div><div class="value">{{ s.reply_rate }}%</div><div class="hint">replied / contacted leads</div></div>
+  <div class="tile"><div class="label">Won</div><div class="value">{{ s.by_status.won }}</div></div>
+  <div class="tile"><div class="label">Do-not-contact</div><div class="value">{{ s.by_status.unsubscribed }}</div></div>
+</div>
+
+<div class="grid g3">
+  <div class="card"><h2>Pipeline by status</h2>{{ ui.bars(s.by_status, s.total) }}</div>
+  <div class="card"><h2>Leads by source</h2>{{ ui.bars(s.by_source, s.total) }}</div>
+  <div class="card"><h2>Top industries</h2>{{ ui.bars(s.by_industry, s.total) }}</div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Best leads not contacted yet</h2>
+    {% if s.top_uncontacted %}
+    <table>
+      <tr><th>Lead</th><th>Score</th><th>Priority</th></tr>
+      {% for l in s.top_uncontacted %}
+      <tr><td><a href="/leads/{{ l.id }}">{{ l.display_name }}</a><div class="small muted">{{ l.job_title }}{% if l.company %} · {{ l.company }}{% endif %}</div></td>
+          <td>{{ ui.score(l.score) }}</td><td>{{ ui.priority(l.priority) }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="empty">No new leads. Add or import some.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Follow-ups needing attention</h2>
+    {% set due = s.overdue + s.due_today %}
+    {% if due %}
+    <table>
+      <tr><th>Lead</th><th>Due</th><th>Note</th></tr>
+      {% for f in due[:8] %}
+      <tr><td><a href="/leads/{{ f.lead.id }}">{{ f.lead.display_name }}</a></td>
+          <td>{{ ui.fstate(f.state) }} <span class="small muted">{{ f.due_date|dt }}</span></td>
+          <td class="small">{{ f.note }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="empty">Nothing overdue or due today.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent activity</h2>
+  {% if s.recent %}
+  <ul class="timeline">
+    {% for a in s.recent %}
+    <li><span class="when">{{ a.created_at|dt }}</span> · <a href="/leads/{{ a.lead_id }}">{{ a.lead.display_name }}</a>: {{ a.description }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">No activity yet.</p>{% endif %}
+</div>
+{% endblock %}

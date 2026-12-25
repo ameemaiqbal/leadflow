@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Follow-ups{% endblock %}
+{% block content %}
+<div class="spread">
+  <div><h1>Follow-ups</h1><p class="sub">Created automatically {{ settings.followup_days }} days after each sent message, or manually from a lead.</p></div>
+  <div class="row"><a class="btn {{ 'primary' if show == 'open' }}" href="/followups">Open</a><a class="btn {{ 'primary' if show == 'done' }}" href="/followups?show=done">Done</a></div>
+</div>
+{% for key, title in [('overdue','Overdue'),('today','Due today'),('upcoming','Upcoming'),('done','Completed')] %}
+{% if groups[key] %}
+<div class="card" style="padding:0">
+  <h2 style="padding:14px 14px 0">{{ title }} ({{ groups[key]|length }})</h2>
+  <table>
+    <tr><th>Lead</th><th>Due</th><th>Note</th><th>Actions</th></tr>
+    {% for f in groups[key] %}
+    <tr>
+      <td><a href="/leads/{{ f.lead.id }}">{{ f.lead.display_name }}</a><div class="small muted">{{ f.lead.company }} · {{ f.lead.status }}</div></td>
+      <td>{{ ui.fstate(f.state) }} <span class="small">{{ f.due_date|dt }}</span></td>
+      <td class="small">{{ f.note }}</td>
+      <td>{% if not f.done %}
+        <div class="row">
+          <form class="inline" method="post" action="/leads/{{ f.lead.id }}/messages"><input type="hidden" name="kind" value="follow_up"><button class="small primary">Draft follow-up</button></form>
+          <form class="inline row" method="post" action="/followups/{{ f.id }}/done"><input name="outcome" placeholder="Outcome" style="width:120px"><button class="small good">Done</button></form>
+          <form class="inline" method="post" action="/followups/{{ f.id }}/snooze"><input type="hidden" name="days" value="2"><button class="small">+2 days</button></form>
+        </div>{% else %}<span class="small muted">done {{ f.completed_at|dt }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endfor %}
+{% if not (groups.overdue or groups.today or groups.upcoming or groups.done) %}<div class="card empty">Nothing here.</div>{% endif %}
+{% endblock %}

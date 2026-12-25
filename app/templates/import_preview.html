@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Import preview{% endblock %}
+{% block content %}
+<h1>Import preview: {{ filename }}</h1>
+<p class="sub">Step 2 of 2: nothing is saved yet. Choose what to do with duplicates, then import.</p>
+
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="tile"><div class="label">New leads</div><div class="value">{{ preview.count('new') }}</div></div>
+  <div class="tile"><div class="label">Already exist (exact)</div><div class="value">{{ preview.count('duplicate') }}</div><div class="hint">same email or phone</div></div>
+  <div class="tile"><div class="label">Likely duplicates</div><div class="value">{{ preview.count('likely_duplicate') }}</div><div class="hint">similar name + company</div></div>
+  <div class="tile"><div class="label">Repeated in file / invalid / do-not-contact</div><div class="value">{{ preview.count('in_file_duplicate') }} / {{ preview.count('invalid') }} / {{ preview.count('suppressed') }}</div></div>
+</div>
+
+<form class="card" method="post" action="/import/{{ token }}/commit">
+  <div class="grid g3">
+    <div class="field"><label>Exact duplicates</label>
+      <select name="duplicate_action"><option value="skip">Skip (keep existing lead)</option><option value="merge">Merge: fill empty fields of existing lead</option></select></div>
+    <div class="field"><label>Likely duplicates</label>
+      <select name="likely_action"><option value="skip">Skip</option><option value="merge">Merge into the matched lead</option><option value="import">Import as new lead anyway</option></select></div>
+    <div class="field"><label>&nbsp;</label><button class="primary">Import {{ preview.count('new') }} new lead(s)</button> <a class="btn" href="/import">Cancel</a></div>
+  </div>
+  <p class="small muted">Rows repeated inside the file, invalid rows and do-not-contact emails are always skipped.
+    Columns recognised: {{ preview.mapping.values()|join(', ') }}.</p>
+</form>
+
+<div class="card" style="padding:0">
+<table>
+  <tr><th>Row</th><th>Lead</th><th>Email</th><th>Company</th><th>Result</th></tr>
+  {% for r in preview.rows %}
+  <tr>
+    <td>{{ r.row }}</td><td>{{ r.display_name }}</td><td class="small">{{ r.data.email }}</td><td class="small">{{ r.data.company }}</td>
+    <td>
+      {% if r.status == 'new' %}<span class="badge s-qualified">new</span>
+      {% elif r.status == 'invalid' %}<span class="badge s-unsubscribed">invalid</span> <span class="small">{{ r.message }}</span>
+      {% elif r.status == 'suppressed' %}<span class="badge s-unsubscribed">do-not-contact</span> <span class="small">{{ r.message }}</span>
+      {% else %}<span class="badge p-Medium">{{ r.status.replace('_',' ') }}</span> <span class="small">{{ r.message }}
+        {% for m in r.matches[:1] %}{% if m.lead_id %} · <a href="/leads/{{ m.lead_id }}" target="_blank">{{ m.name }}</a>{% endif %}{% endfor %}</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

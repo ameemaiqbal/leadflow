@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Duplicates{% endblock %}
+{% block content %}
+<h1>Possible duplicates in saved leads</h1>
+<p class="sub">New leads are checked when added or imported. This page finds pairs that were saved anyway, so you can merge them.</p>
+<div class="card" style="padding:0">
+{% if pairs %}
+<table>
+  <tr><th>Lead A</th><th>Lead B</th><th>Why</th><th>Merge</th></tr>
+  {% for a, b, conf, reason in pairs %}
+  <tr>
+    <td><a href="/leads/{{ a.id }}">{{ a.display_name }}</a><div class="small muted">{{ a.email }} · {{ a.company }}</div></td>
+    <td><a href="/leads/{{ b.id }}">{{ b.display_name }}</a><div class="small muted">{{ b.email }} · {{ b.company }}</div></td>
+    <td><span class="badge {{ 'p-High' if conf == 'exact' else 'p-Medium' }}">{{ conf }}</span> <span class="small">{{ reason }}</span></td>
+    <td><form method="post" action="/leads/merge" data-confirm="Keep {{ a.display_name }} (#{{ a.id }}) and merge #{{ b.id }} into it?">
+      <input type="hidden" name="keep_id" value="{{ a.id }}"><input type="hidden" name="drop_id" value="{{ b.id }}"><button class="small">Keep A, merge B</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No duplicates found.</p>{% endif %}
+</div>
+{% endblock %}

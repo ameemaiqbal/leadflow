@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Leads{% endblock %}
+{% block content %}
+<div class="spread">
+  <div><h1>Leads</h1><p class="sub">{{ leads|length }} lead(s) shown. Sorted by {{ f.sort }}.</p></div>
+  <div class="row">
+    <a class="btn primary" href="/leads/new">+ Add lead</a>
+    <a class="btn" href="/import">Import CSV</a>
+    <a class="btn" href="/leads/duplicates">Find duplicates</a>
+    <a class="btn" href="/leads/export.csv?{{ request.url.query }}">Export CSV</a>
+    <form class="inline" method="post" action="/leads/rescore-all"><button title="Recalculate every score with the current rules">Re-score all</button></form>
+  </div>
+</div>
+
+<form class="card filters" method="get" action="/leads">
+  <div><label for="q">Search</label><input id="q" name="q" value="{{ f.q }}" placeholder="name, email, company, title, city"></div>
+  <div><label>Status</label><select name="status"><option value="">All</option>{% for s in LEAD_STATUSES %}<option {{ 'selected' if f.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Priority</label><select name="priority"><option value="">All</option>{% for p in ['High','Medium','Low'] %}<option {{ 'selected' if f.priority == p }}>{{ p }}</option>{% endfor %}</select></div>
+  <div><label>Industry</label><select name="industry"><option value="">All</option>{% for i in industries %}<option {{ 'selected' if f.industry == i }}>{{ i }}</option>{% endfor %}</select></div>
+  <div><label>Source</label><select name="source"><option value="">All</option>{% for s in SOURCES %}<option {{ 'selected' if f.source == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Tag</label><select name="tag"><option value="">All</option>{% for t in all_tags %}<option {{ 'selected' if f.tag == t }}>{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Sort</label><select name="sort">{% for s in ['score','newest','name','company'] %}<option {{ 'selected' if f.sort == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="row"><button class="primary">Filter</button><a class="btn" href="/leads">Reset</a></div>
+</form>
+
+<div class="card" style="padding:0">
+{% if leads %}
+<table>
+  <tr><th>Name</th><th>Company</th><th>Industry</th><th>Score</th><th>Priority</th><th>Status</th><th>Next follow-up</th></tr>
+  {% for l in leads %}
+  <tr>
+    <td><a href="/leads/{{ l.id }}"><strong>{{ l.display_name }}</strong></a><div class="small muted">{{ l.job_title }}</div></td>
+    <td>{{ l.company }}<div class="small muted">{{ l.city }}{% if l.city and l.country %}, {% endif %}{{ l.country }}</div></td>
+    <td>{{ l.industry }}<div>{% for t in l.tag_list %}<span class="tag">{{ t }}</span>{% endfor %}</div></td>
+    <td>{{ ui.score(l.score) }}</td>
+    <td>{{ ui.priority(l.priority) }}</td>
+    <td>{{ ui.status(l.status) }}</td>
+    <td>{% set fu = l.open_followups %}{% if fu %}{{ ui.fstate(fu[0].state) }} <span class="small">{{ fu[0].due_date|dt }}</span>{% else %}<span class="muted small">none</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No leads match. <a href="/leads/new">Add one</a> or <a href="/import">import a CSV</a>.</p>{% endif %}
+</div>
+{% endblock %}

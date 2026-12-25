@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Import CSV{% endblock %}
+{% block content %}
+<h1>Import leads from CSV</h1>
+<p class="sub">Step 1 of 2: upload. You will see a preview with duplicates flagged before anything is saved.</p>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<div class="grid g2">
+  <form class="card" method="post" action="/import" enctype="multipart/form-data">
+    <div class="field"><label for="file">CSV file (max {{ settings.max_upload_mb }} MB)</label><input id="file" type="file" name="file" accept=".csv,text/csv" required></div>
+    <button class="primary">Upload and preview</button>
+  </form>
+  <div class="card">
+    <h2>Expected columns</h2>
+    <p class="small">Needs <strong>email</strong> or <strong>phone</strong>, plus a name or company. Column names are matched flexibly
+      (e.g. "Email Address", "Company Name", "Employees", "Full Name").</p>
+    <p class="small muted">first_name, last_name, email, phone, job_title, company, website, industry, company_size, country, city, source, tags, notes</p>
+    <a class="btn" href="/import/sample.csv">Download sample CSV (synthetic data)</a>
+  </div>
+</div>
+{% endblock %}

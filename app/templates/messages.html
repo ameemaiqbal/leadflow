@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Outreach{% endblock %}
+{% block content %}
+<div class="spread">
+  <div><h1>Outreach queue</h1><p class="sub">Every message needs a human decision. Only approved messages can be sent or exported.</p></div>
+  <div class="row">
+    <form class="inline" method="post" action="/messages/bulk-generate"><input type="hidden" name="limit" value="5"><button>Draft for top 5 new leads</button></form>
+    <a class="btn primary" href="/messages/export.csv" title="Download all approved messages to send manually">Export approved (CSV)</a>
+  </div>
+</div>
+<div class="row" style="margin-bottom:14px">
+  {% for s, label in [('draft','Needs review'),('on_hold','On hold'),('approved','Approved'),('sent','Sent'),('rejected','Rejected')] %}
+  <a class="btn {{ 'primary' if status == s }}" href="/messages?status={{ s }}">{{ label }} ({{ counts[s] }})</a>
+  {% endfor %}
+</div>
+<div class="card" style="padding:0">
+{% if messages %}
+<table>
+  <tr><th>Lead</th><th>Message</th><th>Checks</th><th>Status</th><th>Updated</th></tr>
+  {% for m in messages %}
+  <tr>
+    <td><a href="/leads/{{ m.lead.id }}">{{ m.lead.display_name }}</a><div class="small muted">{{ m.lead.company }} {{ ui.priority(m.lead.priority) }}</div></td>
+    <td><a href="/messages/{{ m.id }}"><strong>{{ m.subject or '(no subject)' }}</strong></a><div class="small muted">{{ m.kind.replace('_',' ') }} · {{ m.channel }} · {{ m.tone }} · {{ m.generated_by }}{% if m.edited %} · edited{% endif %}</div></td>
+    <td>{% if m.warning_list %}<span class="badge p-Medium">{{ m.warning_list|length }} warning(s)</span>{% else %}<span class="small muted">ok</span>{% endif %}</td>
+    <td>{{ ui.mstatus(m.status) }}</td>
+    <td class="small">{{ m.updated_at|dt }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No messages here. Open a lead and click "Generate draft".</p>{% endif %}
+</div>
+{% endblock %}

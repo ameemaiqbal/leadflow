@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit lead' if lead else 'Add lead' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ lead.display_name if lead else 'Add a lead' }}</h1>
+<p class="sub">Only enter real, approved or synthetic information. AI messages use exactly these fields, nothing else.</p>
+
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+{% if matches %}
+<div class="warnbox"><strong>Possible duplicates:</strong>
+  <ul>{% for m in matches %}<li><a href="/leads/{{ m.lead_id }}">{{ m.name }}</a> ({{ m.confidence }}): {{ m.reason }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" class="card" action="{{ '/leads/%d/edit' % lead.id if lead else '/leads/new' }}">
+  <div class="grid g3">
+    <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" value="{{ data.first_name or '' }}"></div>
+    <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ data.last_name or '' }}"></div>
+    <div class="field"><label for="job_title">Job title</label><input id="job_title" name="job_title" value="{{ data.job_title or '' }}" placeholder="e.g. Operations Manager"></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ data.email or '' }}"></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" value="{{ data.phone or '' }}"></div>
+    <div class="field"><label for="source">Source</label><select id="source" name="source">{% for s in SOURCES %}<option {{ 'selected' if data.source == s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="company">Company</label><input id="company" name="company" value="{{ data.company or '' }}"></div>
+    <div class="field"><label for="website">Website</label><input id="website" name="website" value="{{ data.website or '' }}" placeholder="company.example"></div>
+    <div class="field"><label for="industry">Industry</label><input id="industry" name="industry" value="{{ data.industry or '' }}" list="industries"></div>
+    <div class="field"><label for="company_size">Employees</label><input id="company_size" name="company_size" value="{{ data.company_size or '' }}" inputmode="numeric"></div>
+    <div class="field"><label for="city">City</label><input id="city" name="city" value="{{ data.city or '' }}"></div>
+    <div class="field"><label for="country">Country</label><input id="country" name="country" value="{{ data.country or '' }}"></div>
+  </div>
+  <datalist id="industries">{% for i in settings.target_industries %}<option value="{{ i.title() }}">{% endfor %}</datalist>
+  <div class="field"><label for="tags">Tags / categories (comma separated)</label><input id="tags" name="tags" value="{{ data.tags or '' }}" placeholder="e.g. smb, karachi, webinar-2026"></div>
+  <div class="field"><label for="notes">Notes (verified facts only)</label><textarea id="notes" name="notes">{{ data.notes or '' }}</textarea></div>
+  {% if confirm %}
+  <div class="warnbox"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="confirm_duplicate" value="yes" style="width:auto"> I checked: this is a different person, save it anyway.</label></div>
+  {% endif %}
+  <div class="row"><button class="primary">{{ 'Save changes' if lead else 'Add lead' }}</button>
+    <a class="btn" href="{{ '/leads/%d' % lead.id if lead else '/leads' }}">Cancel</a></div>
+</form>
+{% endblock %}

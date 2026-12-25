@@ -1,0 +1,16 @@
+{% macro priority(p) %}<span class="badge p-{{ p }}">{{ p }}</span>{% endmacro %}
+{% macro status(s) %}<span class="badge s-{{ s }}">{{ s }}</span>{% endmacro %}
+{% macro mstatus(s) %}<span class="badge m-{{ s }}">{{ s.replace('_', ' ') }}</span>{% endmacro %}
+{% macro fstate(s) %}<span class="badge f-{{ s }}">{{ s }}</span>{% endmacro %}
+{% macro score(v) %}<span class="score">{{ v }}</span><span class="meter" aria-hidden="true"><span style="width: {{ v }}%"></span></span>{% endmacro %}
+{% macro bars(items, total=None) %}
+  {% set mx = (items.values() | max) if items else 0 %}
+  <div class="bars" role="table">
+  {% for k, v in items.items() %}
+    <span role="cell">{{ k or '(blank)' }}</span>
+    <span class="track" role="cell" title="{{ k }}: {{ v }}{% if total %} ({{ (100 * v / total) | round | int }}%){% endif %}">
+      <div class="fill" style="width: {{ (100 * v / mx) if mx else 0 }}%"></div></span>
+    <span class="num" role="cell">{{ v }}</span>
+  {% endfor %}
+  </div>
+{% endmacro %}

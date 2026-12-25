@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LeadFlow{% endblock %} · LeadFlow</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">LeadFlow</a>
+    <nav>
+      {% set p = request.url.path %}
+      <a href="/" class="{{ 'active' if p == '/' }}">Dashboard</a>
+      <a href="/leads" class="{{ 'active' if p.startswith('/leads') }}">Leads</a>
+      <a href="/import" class="{{ 'active' if p.startswith('/import') }}">Import CSV</a>
+      <a href="/messages" class="{{ 'active' if p.startswith('/messages') }}">Outreach</a>
+      <a href="/followups" class="{{ 'active' if p.startswith('/followups') }}">Follow-ups</a>
+    </nav>
+    <span class="ai" title="Set AI_PROVIDER in .env">AI: {{ provider_label() }} · Sending: {{ 'SMTP + export' if settings.smtp_enabled else 'export only' }}</span>
+  </div>
+</header>
+<main class="wrap">
+  {% if flash %}<div class="flash {{ 'error' if flash_level == 'error' else '' }}" role="status">{{ flash }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script>
+  // Ask before destructive actions (forms marked data-confirm).
+  document.addEventListener('submit', e => {
+    const msg = e.target.dataset.confirm;
+    if (msg && !window.confirm(msg)) e.preventDefault();
+  });
+</script>
+</body>
+</html>
