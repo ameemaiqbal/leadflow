@@ -236,22 +236,8 @@ wrote the fix, the test and this entry.
 
 # Part B: My own work (Ameema)
 
-Write each entry on the day you do the work, in your own words. Copy the template for each
-problem. Short and true is better than long.
-
-### Entry template
-
-```
-### <Day N> · <date>
-Worked on: <what you did today>
-Time spent: <hours>
-
-Problem: <what went wrong, exact error message if any>
-What I tried: <1st try, 2nd try...>
-Solution: <what fixed it and WHY it works>
-How I checked: <test / screenshot / command>
-What I learned: <one line>
-```
+One entry for each day I worked on the project. Where my own words are quoted, an English
+translation is given and marked as a translation.
 
 ### Day 1 · Mon 21 Dec 2026
 
@@ -546,23 +532,139 @@ contains `.venv`.
 
 **Next:** 25 Dec GitHub, 26 Dec demo video, 27 Dec final check and submission.
 
-### Suggested things to record (only if they really happen)
+### Day 5 · Fri 25 Dec 2026
 
-- [x] Setting up Python, the virtual environment and installing requirements on my laptop
-- [ ] Reading each module (dedupe, scoring, ai, outreach, csv_import): what I didn't understand at first and how I figured it out
-- [x] Getting a free Gemini or Groq key, first live AI draft, any errors (wrong model, rate limit), prompt changes I made and why
-- [ ] Any code change I make myself (what, why, which test I ran)
-- [ ] Practice exercises from the learning plan and what broke
-- [ ] Creating the GitHub repo and pushing (auth errors, wrong author name, files that shouldn't be there)
-- [ ] Recording the demo video (re-takes, what I had to fix in the app first)
-- [ ] Building the final ZIP and submitting
+Worked on: putting the project on GitHub, in the browser, with step-by-step guidance from the AI
+assistant.
+
+- Created the public repo https://github.com/ameemaiqbal/leadflow.
+- Uploaded the files from the extracted submission ZIP, not my laptop working folder, because
+  the working folder has my real `.env` with the API key. First commit: `0b760d8` "Add LeadFlow
+  P01" (7:32 PM).
+- Checks done by the AI assistant on a fresh clone of my repo: all 62 files match the
+  submission ZIP, there is no `.env` in any commit, and no Gemini key pattern was found. The 50
+  tests passed on a clone taken before the two dotfiles below were added (Linux).
+- The submission ZIP was also checked against handbook section 8: all 11 required repo items
+  are there. Still open: Part C of this log is empty.
+- README: the clone command now has my real repo URL instead of `<your-repo-url>`.
+- Evening: made a test recording, then did a practice run of the demo without recording,
+  until after midnight (continued on Day 6).
+- Before starting the practice from an empty app, I backed up the old database: I checked the
+  `data` folder first, then renamed `leads.db` to `leads-backup.db`.
+
+Time spent: GitHub part about 6:40 PM to 7:50 PM, then test recording and practice until after
+midnight (total for the evening not recorded)
+
+**Problem 1:** On my first drag, the files landed outside GitHub's upload box, so Chrome opened
+them as local tabs.
+
+What I tried: dragging the files onto the repo page.
+
+Solution: opened "uploading an existing file" and dropped the files inside the upload box.
+Nothing had been uploaded by the first drag.
+
+How I checked: GitHub showed the files in the upload list, and after the commit they were in
+the repo.
+
+What I learned: files must be dropped inside the upload box, not anywhere on the page.
+
+**Problem 2:** After the upload only 60 of 62 files were in the repo. `.gitignore` and
+`.env.example` were missing; both names start with a dot.
+
+What I tried: compared the repo with the ZIP to find which files were missing.
+
+Solution: created both files through GitHub's "new file" page: commits `727111a` (7:46 PM) and
+`d041f7d` (7:49 PM).
+
+How I checked: the fresh clone has all 62 files, matching the ZIP.
+
+What I learned: files whose names start with a dot can be skipped by the browser upload, so
+the file count must be checked after uploading.
+
+**My own notes for today** (in my own words):
+
+> github py project uplaod krna
+
+English translation: "Uploading the project to GitHub."
+
+**Next:** finish practice and record the demo video; 27 Dec Part C, final ZIP and submission.
+
+### Day 6 · Sat 26 Dec 2026
+
+Worked on: finishing the demo practice and recording the demo video.
+
+- Practice run continued after midnight from Day 5 (see Problem 1).
+- 7:04 PM: practice finished.
+- 8:46 PM: demo video recorded, 1.47 GB.
+- The file was too big to upload in the chat, so I uploaded it to Google Drive (link shared at
+  9:19 PM): https://drive.google.com/file/d/1DisZG6xi6ByT8ozOWh4FKrMv8YET1Maa/view?usp=sharing
+- Added the video link to `README.md` ("Demo video" section).
+- Not checked yet: whether the Drive link opens for someone who is not signed in to my account.
+- Video length: 21 min 19 s.
+
+Time spent: about 2 hours 20 minutes (estimate from chat times, about 7:04 PM to 9:23 PM)
+
+**Problem 1:** In the practice run (about 12:16 AM), a repeated lead (Sana Khan) was not caught as
+a duplicate.
+
+What I tried: not recorded.
+
+Solution: not confirmed. The likely cause is in the practice scripts I was given, not in the
+app: the two scripts used different emails for the same person (for Ayesha,
+`ayesha@testlogistics.example` and `ayesha.malik@testlogistics.example`), so the entries did not
+match by email. This was not shown to be an app bug.
+
+How I checked: not checked yet.
+
+What I learned: not recorded; the cause still needs to be confirmed.
+
+**My own notes for today** (in my own words):
+
+> Video banate huay kuch mushkil nhi laga
+
+English translation: "Nothing was difficult while making the video."
+
+**Next:** 27 Dec final check and submission.
 
 ---
 
-# Part C: Final summary (fill before submission)
+# Part C: Final summary
 
-- What works:
-- What I changed myself after the first build:
-- What I still can't explain well, and what I'm doing about it:
-- Final test result (date, number of tests):
-- Submitted on:
+**What works** (in my own words):
+
+> App mein sb theek chal raha hai
+
+English translation: "Everything in the app is working fine."
+
+Known limitations, which still apply (full list in `docs/TECHNICAL_DOCUMENTATION.md`, section 11):
+- Sending straight from the app by SMTP has not been tested on a real account; approved
+  messages are downloaded (.eml) and sent by hand.
+- The Gemini 503 retry is tested with mocked replies and a local fake server, not yet proven
+  against a real Google 503. Live Groq and Ollama calls are not tested.
+- Single user, no roles, no CSRF protection: meant for localhost or behind the login.
+- The fact check is a heuristic and can miss a false sentence.
+- Replies are logged by hand; there is no inbox integration.
+- The Sana Khan practice case (Day 6) is not confirmed either way.
+
+**What I changed myself after the first build** (in my own words):
+
+> maine app build karwany ky bad gemini ka version change karwaya tha
+
+English translation: "After having the app built, I had the Gemini version changed."
+
+What was changed: on Day 1 I set `GEMINI_MODEL=gemini-3.5-flash-lite` in my own `.env` because
+`gemini-2.5-flash` gave a 404 for new users (Part B, Day 1, Problem 3). On Day 2 the default
+model in `.env.example`, `app/config.py` and the README was changed to the same model with the
+AI coding assistant (Part A2, "retry when Gemini is busy"). The other later changes (503 retry,
+.eml line endings) were also made with the AI coding assistant at my request, see Part A2.
+
+**What I still can't explain well, and what I'm doing about it** (in my own words):
+
+> aesa tu kuch nhi hai
+
+English translation: "There is nothing like that."
+
+**Final test result:** 24 Dec 2026, on my own laptop (Windows): `python -m pytest -v`, 50 passed,
+1 warning (library deprecation warning, not a failure). Evidence in `docs/TESTING.md`.
+
+**Submitted on:** _(not submitted yet)_

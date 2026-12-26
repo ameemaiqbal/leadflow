@@ -9,6 +9,10 @@ approve every message before it goes out, and tracks replies and follow-ups.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
+## Demo video
+
+Demo of the real app, recorded on 26 Dec 2026 (Google Drive): https://drive.google.com/file/d/1DisZG6xi6ByT8ozOWh4FKrMv8YET1Maa/view?usp=sharing
+
 ## Features
 
 | Brief requirement | How LeadFlow does it |
@@ -43,7 +47,7 @@ Why these choices are explained in [docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNI
 Requirements: Python 3.11 or newer.
 
 ```bash
-git clone <your-repo-url> leadflow && cd leadflow
+git clone https://github.com/ameemaiqbal/leadflow.git leadflow && cd leadflow
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
