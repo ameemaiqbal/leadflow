@@ -11,7 +11,8 @@ from ..models import LEAD_STATUSES, MESSAGE_STATUSES, Activity, FollowUp, Lead, 
 
 def _counts(db: Session, column, keys: list[str]) -> dict[str, int]:
     rows = dict(db.execute(select(column, func.count()).group_by(column)).all())
-    return {k: rows.get(k, 0) for k in keys}
+    # keys first, then any status still used in the database but no longer in .env
+    return {k: rows.get(k, 0) for k in [*keys, *(r for r in rows if r not in keys)]}
 
 
 def dashboard_stats(db: Session) -> dict:

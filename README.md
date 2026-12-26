@@ -18,12 +18,12 @@ Demo of the real app, recorded on 26 Dec 2026 (Google Drive): https://drive.goog
 | Brief requirement | How LeadFlow does it |
 |---|---|
 | Add leads manually and import CSV | Form with validation; CSV upload with a **preview step** (nothing saved until you confirm) and flexible column matching ("Email Address" → email) |
-| Store, categorise, filter, track status | Company/contact fields, industry, tags, source, 7-stage status pipeline; search + 6 filters + sort; CSV export of any filtered view |
+| Store, categorise, filter, track status | Company/contact fields, industry, tags, source, 7-stage status pipeline (add your own statuses in `.env`); search + 6 filters + sort; CSV export of any filtered view |
 | Detect and prevent duplicates | Exact match on email (case-insensitive) or phone (format-insensitive) is **blocked**; fuzzy match on name + company/domain needs **confirmation**; duplicates inside one CSV are caught; "Find duplicates" page merges records that were saved anyway |
 | Summaries and prioritisation with clear reasoning | Rule-based score 0-100, every point shown with its reason (e.g. "+25 Decision maker: job title is 'CEO'"); High/Medium/Low; AI or offline summary with a suggested next step |
 | Custom drafts from verified information | AI gets **only** the stored fields as facts; the prompt forbids inventing anything; an automatic **fact check** flags numbers, links, emails, placeholders and "congrats on your funding"-style claims not backed by the data |
 | Edit, approve, reject, hold before sending | Review queue with draft / on hold / approved / rejected / sent; editing an approved message sends it back for re-approval; rules enforced in the service layer, not just the UI |
-| Send or export | Optional SMTP (Gmail App Password etc.), otherwise **.eml download**, "open in mail app", copy text, or **CSV export** of all approved messages, then "mark as sent" |
+| Send or export | Optional SMTP (Gmail App Password etc.), otherwise **.eml download**, "open in mail app", copy text, or **CSV export** of all approved messages, then "mark as sent"; daily sending limit (50 by default) |
 | Communication history and follow-ups | Timeline per lead (auto + manual: notes, calls, meetings, replies); follow-up auto-scheduled after each send; overdue/today/upcoming view; snooze; logging a reply closes open follow-ups |
 | Dashboard | Totals, priority split, approval queue, overdue follow-ups, reply rate, pipeline/source/industry bars, best uncontacted leads, recent activity |
 
@@ -85,6 +85,8 @@ All settings live in `.env` (see [.env.example](.env.example)); every one has a 
 | `BUSINESS_NAME`, `BUSINESS_OFFER`, `SENDER_NAME`, `SENDER_EMAIL` | demo values | Who the messages are from and what you sell |
 | `TARGET_INDUSTRIES`, `IDEAL_MIN_EMPLOYEES`, `IDEAL_MAX_EMPLOYEES` | see file | Your ideal customer profile, used by scoring |
 | `FOLLOWUP_DAYS` | `3` | Days after a send before the follow-up is due |
+| `LEAD_STATUSES` | `new,contacted,replied,qualified,won,lost,unsubscribed` | Lead statuses in display order. Add your own; the 7 defaults are used by the app and always stay |
+| `DAILY_SEND_LIMIT` | `50` | Most messages that may go out per day (0 = none) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_TLS` | empty | Enables "Send by email" for approved messages |
 | `APP_USERNAME`, `APP_PASSWORD` | empty | Turns on a login prompt |
 | `DATABASE_URL` | `sqlite:///data/leads.db` | Any SQLAlchemy URL |
@@ -99,8 +101,8 @@ still fails (busy, no key, rate limit, network), the app falls back to the offli
 python -m pytest -v
 ```
 
-50 tests cover normalisation, duplicate rules, scoring, CSV import, the AI fact check,
-Gemini retry and fallback, the approval rules, unsubscribe handling, CSV-injection escaping, login, and full
+57 tests cover normalisation, duplicate rules, scoring, CSV import, the AI fact check,
+Gemini retry and fallback, the approval rules, configurable statuses, the daily sending limit, unsubscribe handling, CSV-injection escaping, login, and full
 click-through workflows over HTTP. Results: [docs/TESTING.md](docs/TESTING.md).
 
 ## Project structure

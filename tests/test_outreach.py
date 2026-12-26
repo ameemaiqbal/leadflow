@@ -1,10 +1,12 @@
 import csv
 import io
+from datetime import timedelta
 from email import message_from_bytes
 from email.policy import default
 
 import pytest
 
+from app.config import settings
 from app.services import outreach
 from app.services.leads import clean_lead_data, create_lead, unsubscribe
 
@@ -99,3 +101,39 @@ def test_eml_uses_crlf_so_outlook_reads_long_lines(db, lead):
     assert b"\n" not in eml.replace(b"\r\n", b"")  # every line ends with CRLF
     parsed = message_from_bytes(eml, policy=default)
     assert parsed.get_content().replace("\r\n", "\n") == m.body
+
+
+def approved(db, lead):
+    m = outreach.create_draft(db, lead)
+    outreach.transition(db, m, "approve")
+    return m
+
+
+def test_daily_limit_blocks_every_way_out(db, lead, monkeypatch):
+    monkeypatch.setattr(settings, "daily_send_limit", 1)
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example")
+    monkeypatch.setattr(settings, "smtp_username", "user")
+    monkeypatch.setattr(settings, "smtp_password", "pass")
+    monkeypatch.setattr(outreach.smtplib, "SMTP", lambda *a, **k: pytest.fail("tried to send an email"))
+    first, second = approved(db, lead), approved(db, lead)
+    with pytest.raises(outreach.OutreachError, match="Daily sending limit"):
+        outreach.export_csv(db, [first, second])  # 2 messages in one file, only 1 allowed
+    outreach.mark_sent_manually(db, first)
+    db.commit()
+    for send in (outreach.send_via_smtp, outreach.export_eml, lambda db, m: outreach.export_csv(db, [m])):
+        with pytest.raises(outreach.OutreachError, match="1 of 1"):
+            send(db, second)
+    assert second.status == "approved"
+    outreach.mark_sent_manually(db, second)  # already sent by hand: must still be recorded
+    assert second.status == "sent"
+
+
+def test_daily_limit_starts_again_the_next_day(db, lead, monkeypatch):
+    monkeypatch.setattr(settings, "daily_send_limit", 1)
+    first, second = approved(db, lead), approved(db, lead)
+    outreach.mark_sent_manually(db, first)
+    db.commit()
+    assert outreach.limit_message(db)
+    first.sent_at -= timedelta(days=1)
+    db.commit()
+    assert outreach.export_eml(db, second)

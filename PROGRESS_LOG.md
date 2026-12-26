@@ -232,6 +232,31 @@ wrote the fix, the test and this entry.
 - **Confirmed in Outlook (22 Dec, 5:42 PM):** I installed the fix on my laptop, downloaded message
   #39 as a new .eml and opened it in Outlook. All words are complete and there are no "=" signs.
 
+## Day 6 · Sat 26 Dec 2026: configurable statuses and a daily sending limit
+
+After the demo video was recorded, Claude compared the app with the project brief (about 9:35 PM)
+and found two gaps. I chose to fix them; Claude Code wrote the code, the tests and this entry.
+
+- **Gap 1 (brief section 5, "configurable statuses"):** the lead statuses were fixed in
+  `app/models.py`.
+- **Fix:** `LEAD_STATUSES` in `.env` sets the order and adds new ones, e.g. `meeting`. The 7
+  original statuses always stay, because scoring, the dashboard and unsubscribe use them.
+- **Gap 2 (brief section 9, "sensible sending limits"):** there was no limit.
+- **Fix:** `DAILY_SEND_LIMIT` in `.env`, default 50. When it is reached, SMTP, .eml and CSV export
+  are refused until the next day.
+- **Decision:** "I sent it, mark as sent" is not blocked. That email has already gone out, so
+  refusing to record it would make the history wrong.
+- **Considered:** a settings page for statuses. Not done: more code, and the screens would no longer
+  match the video.
+- **Bug avoided:** if a status is removed from `.env` while a lead still has it, the lead page would
+  have selected "new" by default and the dashboard would have left the lead out. Both now keep it.
+- **Checked by:** 7 new tests, 57 passed (Linux, run by Claude). With default settings, 78 pages and
+  API responses have the same content as before, so the video still matches the app.
+- **Checked on my own laptop (26 Dec, about 9:48 PM):** I installed the update and ran the tests:
+  57 passed, 1 warning in 32.31s.
+- **Limitations:** the limit counts messages marked as sent, not files that were only downloaded.
+  My own statuses add no score points and are not counted in the reply rate.
+
 ---
 
 # Part B: My own work (Ameema)
@@ -601,6 +626,10 @@ Worked on: finishing the demo practice and recording the demo video.
 - Added the video link to `README.md` ("Demo video" section).
 - Not checked yet: whether the Drive link opens for someone who is not signed in to my account.
 - Video length: 21 min 19 s.
+- After the video: chose to fix two gaps that Claude found by comparing the app with the brief
+  (configurable statuses, daily sending limit). Details in Part A2. The video does not show them.
+- About 9:48 PM: installed that update on my laptop and ran `python -m pytest -v`: **57 passed,
+  1 warning in 32.31s**. Screenshot: `docs/screenshots/tests-intern-laptop-26-dec.png`.
 
 Time spent: about 2 hours 20 minutes (estimate from chat times, about 7:04 PM to 9:23 PM)
 
@@ -644,6 +673,7 @@ Known limitations, which still apply (full list in `docs/TECHNICAL_DOCUMENTATION
 - Single user, no roles, no CSRF protection: meant for localhost or behind the login.
 - The fact check is a heuristic and can miss a false sentence.
 - Replies are logged by hand; there is no inbox integration.
+- The daily sending limit counts messages marked as sent, not files that were only downloaded.
 - The Sana Khan practice case (Day 6) is not confirmed either way.
 
 **What I changed myself after the first build** (in my own words):
@@ -656,7 +686,7 @@ What was changed: on Day 1 I set `GEMINI_MODEL=gemini-3.5-flash-lite` in my own 
 `gemini-2.5-flash` gave a 404 for new users (Part B, Day 1, Problem 3). On Day 2 the default
 model in `.env.example`, `app/config.py` and the README was changed to the same model with the
 AI coding assistant (Part A2, "retry when Gemini is busy"). The other later changes (503 retry,
-.eml line endings) were also made with the AI coding assistant at my request, see Part A2.
+.eml line endings, configurable statuses, daily sending limit) were also made with the AI coding assistant at my request, see Part A2.
 
 **What I still can't explain well, and what I'm doing about it** (in my own words):
 
@@ -664,7 +694,8 @@ AI coding assistant (Part A2, "retry when Gemini is busy"). The other later chan
 
 English translation: "There is nothing like that."
 
-**Final test result:** 24 Dec 2026, on my own laptop (Windows): `python -m pytest -v`, 50 passed,
-1 warning (library deprecation warning, not a failure). Evidence in `docs/TESTING.md`.
+**Final test result:** 26 Dec 2026, on my own laptop (Windows): `python -m pytest -v`, 57 passed,
+1 warning (library deprecation warning, not a failure). The run on 24 Dec, before the last 7 tests
+were added, gave 50 passed. Evidence in `docs/TESTING.md`.
 
 **Submitted on:** _(not submitted yet)_

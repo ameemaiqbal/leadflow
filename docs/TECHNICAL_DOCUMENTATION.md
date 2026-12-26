@@ -62,6 +62,8 @@ request cannot bypass the approval step.
 | `suppressions` | email_norm (unique), reason | do-not-contact list; survives lead deletion |
 
 Lead statuses: `new → contacted → replied → qualified → won / lost`, plus `unsubscribed`.
+`LEAD_STATUSES` in `.env` sets their order and adds your own (e.g. `meeting`). These 7 are used by
+the code (scoring, dashboard, automatic moves, unsubscribe), so they are added back if left out.
 
 Message states:
 
@@ -161,6 +163,10 @@ keyword can still pass, which is why approval stays mandatory.
 - **Secrets** only in `.env`, which is git-ignored; `.env.example` holds placeholders. API keys
   go in request headers, never in URLs or logs.
 - **No sending without approval**, enforced in `services/outreach.py`, covered by tests.
+- **Daily sending limit** (`DAILY_SEND_LIMIT`, default 50): counts messages marked sent since
+  midnight, email and LinkedIn together. At the limit, SMTP, `.eml` and CSV export are refused and
+  the message page hides the send options. "I sent it, mark as sent" still works, because that
+  message has already gone out and the history must be true.
 - **Unsubscribe**: suppression list blocks drafts, approval, sending and future imports;
   cancels open follow-ups and rejects unsent drafts; kept even if the lead is deleted.
   Emails carry an opt-out line and a `List-Unsubscribe` header.
@@ -190,7 +196,11 @@ AI mode with SMTP disabled. See [TESTING.md](TESTING.md) for the list and the la
 - **Fact check is heuristic.** It catches numbers, links, emails, placeholders and listed
   phrases, not every possible false statement.
 - **No inbox integration.** Replies are logged by hand; bounces are not detected. SMTP send is
-  synchronous and has no retry queue or rate limiting.
+  synchronous and has no retry queue. There is a daily limit but no pause between messages.
+- **The daily limit counts messages marked as sent.** Files exported but not yet marked as sent are
+  not counted, so when sending by hand the limit only works if each send is marked.
+- **Your own statuses are labels.** They add no score points and are not counted in the reply rate.
+  Settings are read at start, so restart the app after changing `.env`.
 - **Free Gemini tier can be busy.** On HTTP 503 the app tries 3 times in total (waits 2s, then 4s)
   and then uses the offline template. A longer outage still ends in the template. The page waits
   during the retries (up to 6 extra seconds per draft, so about 30 for a bulk run of 5), and

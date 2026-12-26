@@ -71,7 +71,10 @@ def queue(request: Request, status: str = "draft", db: Session = Depends(get_db)
 @router.get("/messages/export.csv")
 def export_all_approved(db: Session = Depends(get_db)):
     msgs = db.scalars(select(Message).where(Message.status == "approved")).all()
-    data = outreach.export_csv(db, msgs)
+    try:
+        data = outreach.export_csv(db, msgs)
+    except outreach.OutreachError as e:
+        return redirect("/messages?status=approved", str(e), "error")
     db.commit()
     return Response(data, media_type="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=approved-messages-{date.today()}.csv"})
@@ -82,6 +85,7 @@ def detail(request: Request, message_id: int, db: Session = Depends(get_db)):
     msg = get_message(db, message_id)
     can, why = outreach.can_contact(db, msg.lead)
     return render(request, "message_detail.html", m=msg, can_contact=can, why=why,
+                  limit_message=outreach.limit_message(db),
                   mailto=outreach.mailto_link(msg) if msg.channel == "email" else "")
 
 

@@ -9,6 +9,8 @@ _tmp = tempfile.mkdtemp(prefix="leadflow-tests-")
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["AI_PROVIDER"] = "offline"
 os.environ["SMTP_HOST"] = ""
+os.environ["LEAD_STATUSES"] = ""  # default statuses and limit, whatever your own .env says
+os.environ["DAILY_SEND_LIMIT"] = "50"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest  # noqa: E402

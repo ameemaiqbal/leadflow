@@ -55,6 +55,7 @@
   {% if m.status == 'approved' %}
   <div class="card">
     <h2>Send</h2>
+    {% if limit_message %}<p class="flash error">{{ limit_message }}</p>{% else %}
     {% if settings.smtp_enabled and m.channel == 'email' %}
     <form method="post" action="/messages/{{ m.id }}/send" data-confirm="Send this email to {{ m.lead.email }} now?" style="margin-bottom:10px"><button class="primary">Send by email (SMTP)</button></form>
     {% endif %}
@@ -64,6 +65,7 @@
       <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('copytext').value); this.textContent='Copied'">Copy text</button>
     </div>
     <textarea id="copytext" hidden>{{ m.subject ~ '\n\n' if m.subject }}{{ m.body }}</textarea>
+    {% endif %}
     <form method="post" action="/messages/{{ m.id }}/mark-sent"><button class="good">I sent it, mark as sent</button></form>
     <p class="small muted">Marking as sent logs it in history, moves the lead to "contacted" and schedules a follow-up in {{ settings.followup_days }} days.</p>
   </div>

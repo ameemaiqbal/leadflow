@@ -19,6 +19,15 @@ def _list(value: str) -> list[str]:
     return [v.strip().lower() for v in value.split(",") if v.strip()]
 
 
+# The app itself uses these statuses (scoring, dashboard, unsubscribe...), so they always exist.
+BUILT_IN_STATUSES = ["new", "contacted", "replied", "qualified", "won", "lost", "unsubscribed"]
+
+
+def _statuses(value: str) -> list[str]:
+    """Statuses from .env in the order typed, plus any built-in ones that were left out."""
+    return list(dict.fromkeys(_list(value) + BUILT_IN_STATUSES))
+
+
 def _int(name: str, default: int) -> int:
     try:
         return int(os.getenv(name, default))
@@ -53,6 +62,10 @@ class Settings:
     ideal_min_employees: int = field(default_factory=lambda: _int("IDEAL_MIN_EMPLOYEES", 11))
     ideal_max_employees: int = field(default_factory=lambda: _int("IDEAL_MAX_EMPLOYEES", 500))
     followup_days: int = field(default_factory=lambda: _int("FOLLOWUP_DAYS", 3))
+
+    # --- Lead pipeline and sending limit ---
+    lead_statuses: list[str] = field(default_factory=lambda: _statuses(os.getenv("LEAD_STATUSES", "")))
+    daily_send_limit: int = field(default_factory=lambda: _int("DAILY_SEND_LIMIT", 50))
 
     # --- AI provider: "offline" (default), "gemini", "groq" or "ollama" ---
     ai_provider: str = field(default_factory=lambda: os.getenv("AI_PROVIDER", "offline").lower())

@@ -97,7 +97,7 @@
   <div class="card">
     <h2>Status</h2>
     <form method="post" action="/leads/{{ lead.id }}/status">
-      <div class="field"><select name="status">{% for s in LEAD_STATUSES %}<option {{ 'selected' if lead.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="field"><select name="status">{% if lead.status not in LEAD_STATUSES %}<option selected>{{ lead.status }}</option>{% endif %}{% for s in LEAD_STATUSES %}<option {{ 'selected' if lead.status == s }}>{{ s }}</option>{% endfor %}</select></div>
       <div class="field"><input name="note" placeholder="Reason (optional)"></div>
       <button>Update status</button>
     </form>

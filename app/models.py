@@ -14,9 +14,10 @@ from datetime import date, datetime
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from .config import settings
 from .database import Base
 
-LEAD_STATUSES = ["new", "contacted", "replied", "qualified", "won", "lost", "unsubscribed"]
+LEAD_STATUSES = settings.lead_statuses  # set in .env
 MESSAGE_STATUSES = ["draft", "approved", "on_hold", "rejected", "sent"]
 CHANNELS = ["email", "linkedin"]
 SOURCES = ["referral", "inbound", "website", "event", "linkedin", "cold_list", "other"]

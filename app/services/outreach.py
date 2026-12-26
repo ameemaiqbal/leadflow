@@ -4,6 +4,7 @@ Hard rules enforced here (not just in the UI):
 - Only an *approved* message can be sent or exported.
 - Editing an approved message sends it back to draft, so it must be re-approved.
 - Nothing is ever sent to a lead who unsubscribed or whose email is suppressed.
+- No more than DAILY_SEND_LIMIT messages go out per day.
 """
 from __future__ import annotations
 
@@ -11,11 +12,13 @@ import csv
 import io
 import json
 import smtplib
+from datetime import date, datetime, time
 from email.message import EmailMessage
 from email.policy import SMTP
 from email.utils import formatdate, make_msgid
 from urllib.parse import quote
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..config import settings
@@ -108,6 +111,21 @@ def _ensure_sendable(db: Session, msg: Message) -> None:
         raise OutreachError(why)
 
 
+def limit_message(db: Session, count: int = 1) -> str:
+    """Why `count` more messages can't go out today, or "" if they can."""
+    midnight = datetime.combine(date.today(), time.min)
+    sent = db.scalar(select(func.count(Message.id)).where(Message.status == "sent", Message.sent_at >= midnight))
+    if sent + count <= settings.daily_send_limit:
+        return ""
+    return (f"Daily sending limit: {sent} of {settings.daily_send_limit} messages already sent today, "
+            f"so {count} more cannot go out. Try again tomorrow or change DAILY_SEND_LIMIT in .env.")
+
+
+def _ensure_within_limit(db: Session, count: int = 1) -> None:
+    if why := limit_message(db, count):
+        raise OutreachError(why)
+
+
 def mark_sent(db: Session, msg: Message, via: str) -> None:
     """Record a send, move the lead to 'contacted' and schedule the next follow-up."""
     msg.status, msg.sent_at, msg.sent_via = "sent", now(), via
@@ -129,6 +147,7 @@ def send_via_smtp(db: Session, msg: Message) -> None:
         raise OutreachError("Only email messages can be sent by SMTP. Export LinkedIn messages instead.")
     if not settings.smtp_enabled:
         raise OutreachError("SMTP is not configured. Use export / 'mark as sent manually' instead.")
+    _ensure_within_limit(db)
     em = build_email(msg)
     try:
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=20) as s:
@@ -143,6 +162,7 @@ def send_via_smtp(db: Session, msg: Message) -> None:
 
 def mark_sent_manually(db: Session, msg: Message) -> None:
     _ensure_sendable(db, msg)
+    # No limit check: the email has already gone out, so the history must show it (and it counts).
     mark_sent(db, msg, "manual")
 
 
@@ -161,6 +181,7 @@ def build_email(msg: Message) -> EmailMessage:
 def export_eml(db: Session, msg: Message) -> bytes:
     """An .eml file opens as a ready-to-send email in Outlook / Thunderbird / Apple Mail."""
     _ensure_sendable(db, msg)
+    _ensure_within_limit(db)
     log(db, msg.lead, "message_exported", f"Message #{msg.id} exported as .eml")
     # SMTP policy = CRLF line endings. With plain LF, Outlook misreads wrapped long lines ("reque=t").
     return build_email(msg).as_bytes(policy=SMTP)
@@ -171,6 +192,7 @@ def mailto_link(msg: Message) -> str:
 
 
 def export_csv(db: Session, messages: list[Message]) -> str:
+    _ensure_within_limit(db, len(messages))
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["message_id", "lead_id", "name", "email", "company", "channel", "subject", "body", "approved_at"])

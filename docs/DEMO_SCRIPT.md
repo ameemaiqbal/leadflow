@@ -25,5 +25,5 @@ AI part is live; otherwise say clearly that offline mode is on.
 | 11 | 7:15 | Follow-ups page → Draft follow-up → Log "Reply received" on the lead | Follow-up subject is "Re: …". Logging a reply closes the follow-up and moves the lead to replied. |
 | 12 | 7:45 | Unsubscribe a lead | Drafts rejected, follow-ups cancelled, email suppressed; re-import of that email shows "do-not-contact". |
 | 13 | 8:15 | Dashboard | Pipeline, approval queue, overdue, reply rate, recent activity. `/docs` for the API. |
-| 14 | 8:45 | Terminal: `python -m pytest -v` | 50 tests passing. Security: secrets in `.env`, escaping, CSV-injection guard, upload limits, optional login. |
+| 14 | 8:45 | Terminal: `python -m pytest -v` | 57 tests passing (50 when the video was recorded). Security: secrets in `.env`, escaping, CSV-injection guard, upload limits, optional login. |
 | 15 | 9:15 | Limitations + future work slide/README | Single user, heuristic fact check, no inbox sync, O(n) duplicate scan; next: IMAP replies, roles, Postgres, learned scoring. |

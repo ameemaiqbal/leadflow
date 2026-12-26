@@ -1,7 +1,10 @@
 """End-to-end tests through the HTTP interface, the same way a user clicks through the app."""
 import re
 
-from app.config import settings
+import pytest
+
+from app.config import BUILT_IN_STATUSES, Settings, settings
+from app.models import LEAD_STATUSES
 
 from .conftest import DATA
 
@@ -91,3 +94,41 @@ def test_basic_auth_when_configured(client, monkeypatch):
 def test_html_is_escaped(client, lead_data):
     client.post("/leads/new", data=lead_data | {"first_name": "<script>alert(1)</script>"})
     assert "<script>alert(1)</script>" not in client.get("/leads").text
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("", BUILT_IN_STATUSES),
+    ("New, Contacted, Replied, Meeting, qualified, won, lost, unsubscribed, meeting",
+     ["new", "contacted", "replied", "meeting", "qualified", "won", "lost", "unsubscribed"]),
+    ("new, meeting", ["new", "meeting", "contacted", "replied", "qualified", "won", "lost", "unsubscribed"]),
+])
+def test_statuses_come_from_env_and_built_in_ones_always_stay(monkeypatch, value, expected):
+    monkeypatch.setenv("LEAD_STATUSES", value)
+    assert Settings().lead_statuses == expected
+
+
+def test_custom_status_works_and_is_not_lost_when_removed(client, lead_data):
+    LEAD_STATUSES.append("meeting")
+    try:
+        client.post("/leads/new", data=lead_data)
+        assert "Status set to meeting" in client.post("/leads/1/status", data={"status": "meeting"}).text
+        assert "ayesha.khan" in client.get("/leads/export.csv?status=meeting").text
+        assert client.get("/api/stats").json()["by_status"]["meeting"] == 1
+    finally:
+        LEAD_STATUSES.remove("meeting")
+    # "meeting" is gone from the settings, but the lead still has it
+    assert "<option selected>meeting</option>" in client.get("/leads/1").text
+    assert client.get("/api/stats").json()["by_status"]["meeting"] == 1
+    assert "Unknown status" in client.post("/leads/1/status", data={"status": "nonsense"}).text
+
+
+def test_daily_limit_is_shown_instead_of_the_send_buttons(client, lead_data, monkeypatch):
+    client.post("/leads/new", data=lead_data)
+    client.post("/leads/1/messages")
+    client.post("/messages/1/approve")
+    assert "Download .eml" in client.get("/messages/1").text
+    monkeypatch.setattr(settings, "daily_send_limit", 0)
+    page = client.get("/messages/1").text
+    assert "Daily sending limit" in page and "mark as sent" in page
+    assert "Download .eml" not in page and "Open in mail app" not in page and "Copy text" not in page
+    assert "Daily sending limit" in client.get("/messages/export.csv").text
